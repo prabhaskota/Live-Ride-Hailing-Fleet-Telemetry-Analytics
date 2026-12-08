@@ -1,0 +1,13 @@
+version: 2
+
+sources:
+  - name: raw
+    catalog: ride_hailing_analytics
+    schema: raw_data_landing
+    # loaded_at_field: _ingested_at
+    # freshness:
+    #   warn_after: { count: 1, period: hour }
+    #   error_after: { count: 6, period: hour }
+    tables:
+      - name: taxi_trips
+      - name: drivers
