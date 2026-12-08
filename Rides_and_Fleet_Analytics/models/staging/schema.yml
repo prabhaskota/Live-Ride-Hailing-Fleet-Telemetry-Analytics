@@ -1,0 +1,10 @@
+version: 2
+models:
+  - name: taxi_trips
+    description: "containes Trip details"
+    columns:
+      - name: raw_row_num
+        description: "Unique identifier for each order"
+        data_tests:
+          - unique
+          - not_null
