@@ -11,3 +11,4 @@ sources:
         error_after: {count: 24, period: hour}
     tables:
       - name: taxi_trips
+      - name: drivers
