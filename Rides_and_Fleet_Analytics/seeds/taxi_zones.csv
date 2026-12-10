@@ -1,0 +1,12 @@
+zip_code,borough,zone_name,is_airport_zone
+10001,Manhattan,Chelsea / Penn Station,false
+10003,Manhattan,East Village,false
+10011,Manhattan,West Village,false
+10016,Manhattan,Murray Hill,false
+10019,Manhattan,Midtown West,false
+10022,Manhattan,Midtown East,false
+10036,Manhattan,Times Square / Theater District,false
+11201,Brooklyn,Downtown Brooklyn / DUMBO,false
+11211,Brooklyn,Williamsburg,false
+11371,Queens,LaGuardia Airport,true
+11430,Queens,JFK Airport,true
