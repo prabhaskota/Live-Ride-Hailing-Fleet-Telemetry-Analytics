@@ -21,11 +21,11 @@ enriched AS (
         t.trip_distance_miles,
         t.fare_amount,
         t.pickup_zip_code,
-        COALESCE(pz.borough, 'Unknown') AS pickup_borough,
+        COALESCE(pz.borough, 'Unknown') AS pickup_city,
         COALESCE(pz.zone_name, 'Other NYC Zone') AS pickup_zone,
         COALESCE(pz.is_airport_zone, FALSE) AS is_airport_pickup,
         t.dropoff_zip_code,
-        COALESCE(dz.borough, 'Unknown') AS dropoff_borough,
+        COALESCE(dz.borough, 'Unknown') AS dropoff_city,
         t.ingested_at
     FROM trips t
     LEFT JOIN taxi_zones pz
