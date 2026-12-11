@@ -21,7 +21,7 @@ renamed as
         CAST(fare_amount AS DECIMAL(10, 2)) AS fare_amount,
         CAST(pickup_zip AS INT) AS pickup_zip_code,
         CAST(dropoff_zip AS INT) AS dropoff_zip_code,
-        CAST(_ingested_at AS TIMESTAMP) AS ingested_at
+        CAST(ingested_at AS TIMESTAMP) AS ingested_at
 
 
     FROM raw_data
