@@ -1,15 +1,40 @@
-WITH trips AS (  
-    SELECT * FROM {{ ref('stg_nyc_taxi_trips') }}
+WITH trips AS (
+    SELECT *
+    FROM {{ ref('stg_nyc_taxi_trips') }}
+    WHERE trip_id IS NOT NULL
+    -- 1. Deduplicate incoming micro-batch trips, keeping the latest ingested record
+    QUALIFY ROW_NUMBER() OVER (
+        PARTITION BY trip_id
+        ORDER BY ingested_at DESC, pickup_at DESC
+    ) = 1
 ),
+
 drivers AS (
     SELECT
         *,
-        ROW_NUMBER() OVER (PARTITION BY driver_id ORDER BY dbt_valid_from ASC) AS version_num
+        ROW_NUMBER() OVER (
+            PARTITION BY driver_id
+            ORDER BY dbt_valid_from ASC
+        ) AS version_num
     FROM {{ ref('snap_drivers') }}
+    -- 2. Guard against duplicate snapshot intervals with the same valid_from
+    QUALIFY ROW_NUMBER() OVER (
+        PARTITION BY driver_id, dbt_valid_from
+        ORDER BY dbt_updated_at DESC
+    ) = 1
 ),
+
 taxi_zones AS (
-    SELECT * FROM {{ ref('taxi_zones') }}
+    SELECT *
+    FROM {{ ref('taxi_zones') }}
+    WHERE zip_code IS NOT NULL
+    -- 3. Ensure 1 row per zip_code so zone joins never fan out trips
+    QUALIFY ROW_NUMBER() OVER (
+        PARTITION BY zip_code
+        ORDER BY zone_name ASC
+    ) = 1
 ),
+
 enriched AS (
     SELECT
         t.trip_id,
@@ -35,11 +60,24 @@ enriched AS (
     LEFT JOIN drivers d
         ON t.driver_id = d.driver_id
         AND (
-            t.pickup_at >= d.dbt_valid_from
-            OR d.version_num = 1
+            -- Standard SCD2 interval match
+            (
+                t.pickup_at >= d.dbt_valid_from
+                AND t.pickup_at < COALESCE(d.dbt_valid_to, TIMESTAMP('9999-12-31 23:59:59'))
+            )
+            -- Backfill fallback: only apply version 1 when pickup_at is strictly earlier than version 1's start
+            OR (
+                d.version_num = 1
+                AND t.pickup_at < d.dbt_valid_from
+            )
         )
-        AND t.pickup_at < COALESCE(d.dbt_valid_to, TIMESTAMP('9999-12-31 23:59:59'))
+    -- 4. Final safety net guaranteeing strictly 1 output row per trip_id
+    QUALIFY ROW_NUMBER() OVER (
+        PARTITION BY t.trip_id
+        ORDER BY d.dbt_valid_from DESC NULLS LAST
+    ) = 1
 )
+
 SELECT
     *,
     {{ calculate_avg_speed_mph('trip_distance_miles', 'trip_duration_minutes') }} AS avg_speed_mph,
