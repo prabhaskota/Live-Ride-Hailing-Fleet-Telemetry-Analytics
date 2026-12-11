@@ -1,6 +1,6 @@
 select 
     zip_code,
-    borough,
+    borough as city,
     zone_name,
     is_airport_zone
 from {{ ref('taxi_zones')}}

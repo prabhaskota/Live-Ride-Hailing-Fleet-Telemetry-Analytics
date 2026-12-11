@@ -10,7 +10,24 @@
 
 }}
 
-select *
+select 
+trip_id,
+driver_id,
+vehicle_type_at_trip,
+pickup_at,
+dropoff_at,
+trip_duration_minutes,
+trip_distance_miles,
+fare_amount,
+pickup_zip_code,
+pickup_city,
+pickup_zone,
+is_airport_pickup,
+dropoff_zip_code,
+dropoff_city,
+avg_speed_mph,
+telemetry_status,
+ingested_at
 from {{ ref('int_trips_enriched')}}
 
 {% if is_incremental() %}
